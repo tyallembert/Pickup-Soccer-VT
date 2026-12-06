@@ -82,6 +82,22 @@ through the mounted socket, publishes ports only on the tailnet IP, and is
 aliased to the tailnet name inside the Compose network. Browsers and
 containers resolve the same URLs to it.
 
+Caddy mounts the socket's folder, `/var/run/tailscale`. Each time `tailscaled`
+restarts (its auto-updates do this) it makes a new socket. By default systemd
+also deletes and recreates that folder, which leaves Caddy holding a dead
+socket. Every HTTPS connection then fails with a TLS "internal error", and
+Caddy logs `dial unix /var/run/tailscale/tailscaled.sock: connect: connection
+refused`. To keep the folder across restarts, run this once on the host:
+
+```sh
+sudo mkdir -p /etc/systemd/system/tailscaled.service.d
+printf '[Service]\nRuntimeDirectoryPreserve=restart\n' \
+  | sudo tee /etc/systemd/system/tailscaled.service.d/keep-socket-dir.conf
+sudo systemctl daemon-reload
+```
+
+If it happens anyway, `docker compose restart caddy` picks up the new socket.
+
 ## Environment variables
 
 ### Dev stack (`.env`, read by Compose)

@@ -54,7 +54,11 @@ services:
       - ./dev/Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy-data:/data
       # Caddy fetches (and renews) the *.ts.net certificate from tailscaled.
-      - /var/run/tailscale/tailscaled.sock:/var/run/tailscale/tailscaled.sock
+      # Mount the folder, not the socket file: tailscaled makes a new socket
+      # each time it restarts (auto-updates do), and a file mount keeps the
+      # dead one, so every TLS handshake fails. The folder only survives the
+      # restart with RuntimeDirectoryPreserve=restart on the host (README).
+      - /var/run/tailscale:/var/run/tailscale
     networks:
       default:
         # Containers that dial https://$DEV_HOST land here too.
