@@ -29,6 +29,7 @@ import { useViewMode } from "@/app/_lib/view-mode";
 import {
   Sheet,
   SheetContent,
+  SheetDescription,
   SheetHeader,
   SheetTitle,
 } from "@/app/_components/ui/sheet";
@@ -315,7 +316,7 @@ function MoreSheet({
         <div aria-hidden className="mx-auto mt-2 h-1 w-10 rounded-full bg-zinc-300 dark:bg-zinc-700" />
         <SheetHeader className="px-5 pt-1 pb-0">
           <SheetTitle className="text-lg">More</SheetTitle>
-          <p className="truncate text-sm text-zinc-500">{email}</p>
+          <SheetDescription className="truncate dark:text-zinc-500">{email}</SheetDescription>
         </SheetHeader>
 
         <div className="flex flex-col gap-4 px-4">
